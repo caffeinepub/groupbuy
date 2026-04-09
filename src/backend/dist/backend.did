@@ -1,0 +1,347 @@
+type UserPublic = 
+ record {
+   createdAt: int;
+   email: text;
+   id: principal;
+   name: text;
+   phone: text;
+   role: Role;
+ };
+type UpdateSupplierInput = 
+ record {
+   description: opt text;
+   name: text;
+   order_terms: opt text;
+   website: opt text;
+ };
+type UpdateResult = 
+ variant {
+   err: text;
+   ok: UserPublic;
+ };
+type UpdateProductInput = 
+ record {
+   article_number: text;
+   brand: opt text;
+   image_url: opt text;
+   name: text;
+   price_per_unit_excl_tax: float64;
+   product_group: text;
+   product_url: opt text;
+   tax_rate: float64;
+   unavailable: bool;
+   unit_measure: UnitMeasure;
+   unit_splittable: bool;
+   unit_volume_weight: float64;
+   units_per_package: nat;
+ };
+type UpdateOrderItemInput = record {quantity: float64;};
+type UpdateOrderInput = 
+ record {
+   closed: opt bool;
+   closingDate: opt text;
+   coordinatorId: opt principal;
+   description: opt text;
+   moreInfoUrl: opt text;
+   paymentInfo: opt text;
+   pickupInfo: opt text;
+   shippingCost: opt float64;
+ };
+type UnitMeasure = 
+ variant {
+   cl;
+   g;
+   kg;
+   l;
+   ml;
+   pcs;
+ };
+type SupplierResult = 
+ variant {
+   err: text;
+   ok: SupplierPublic;
+ };
+type SupplierPublic = 
+ record {
+   createdAt: int;
+   description: opt text;
+   id: nat;
+   name: text;
+   order_terms: opt text;
+   website: opt text;
+ };
+type Role = 
+ variant {
+   admin;
+   user;
+ };
+type RemovedItemAudit = 
+ record {
+   orderItemId: nat;
+   productId: nat;
+   productName: text;
+   quantity: float64;
+   removedAt: opt int;
+   removedByUserId: opt principal;
+   removedByUserName: opt text;
+   removedReason: opt text;
+   userId: principal;
+   userName: text;
+ };
+type RemoveOrderItemInput = record {reason: opt text;};
+type RegisterResult = 
+ variant {
+   existingUser: UserPublic;
+   newUser;
+ };
+type ProductResult = 
+ variant {
+   err: text;
+   ok: ProductPublic;
+ };
+type ProductPublic = 
+ record {
+   article_number: text;
+   brand: opt text;
+   comparison_price_incl_tax: float64;
+   createdAt: int;
+   id: nat;
+   image_url: opt text;
+   name: text;
+   price_per_package_excl_tax: float64;
+   price_per_package_incl_tax: float64;
+   price_per_unit_excl_tax: float64;
+   price_per_unit_incl_tax: float64;
+   product_group: text;
+   product_url: opt text;
+   supplier_id: nat;
+   tax_rate: float64;
+   unavailable: bool;
+   unit_measure: UnitMeasure;
+   unit_splittable: bool;
+   unit_volume_weight: float64;
+   units_per_package: nat;
+ };
+type ParticipantSummary = 
+ record {
+   items: vec ParticipantItemSummary;
+   shippingShare: float64;
+   totalDue: float64;
+   userId: principal;
+   userName: text;
+ };
+type ParticipantItemSummary = 
+ record {
+   lineTotalInclTax: float64;
+   productName: text;
+   quantity: float64;
+ };
+type OrderSummary = 
+ record {
+   activeOrderersCount: nat;
+   lineTotalExclTax: float64;
+   lineTotalInclTax: float64;
+   orderId: nat;
+   orderableAsIs: bool;
+   packagesToOrder: nat;
+   productId: nat;
+   totalUnitsOrdered: float64;
+   unitsMissingForFullPackage: float64;
+ };
+type OrderResult = 
+ variant {
+   err: text;
+   ok: OrderPublic;
+ };
+type OrderPublic = 
+ record {
+   closed: bool;
+   closingDate: text;
+   coordinatorId: opt principal;
+   createdAt: int;
+   description: text;
+   id: nat;
+   moreInfoUrl: opt text;
+   paymentInfo: opt text;
+   pickupInfo: opt text;
+   shippingCost: opt float64;
+   supplierId: nat;
+ };
+type OrderItemStatus = 
+ variant {
+   active;
+   removed_by_admin;
+ };
+type OrderItemResult = 
+ variant {
+   err: text;
+   ok: OrderItemPublic;
+ };
+type OrderItemPublic = 
+ record {
+   createdAt: int;
+   id: nat;
+   modifiedAt: int;
+   orderId: nat;
+   productId: nat;
+   quantity: float64;
+   removedAt: opt int;
+   removedByUserId: opt principal;
+   removedReason: opt text;
+   status: OrderItemStatus;
+   userId: principal;
+ };
+type OrderConfirmation = 
+ record {
+   confirmationText: text;
+   createdAt: int;
+   id: nat;
+   orderId: nat;
+   userId: principal;
+ };
+type MessageResult = 
+ variant {
+   err: text;
+   ok: MessagePublic;
+ };
+type MessagePublic = 
+ record {
+   authorId: principal;
+   body: text;
+   createdAt: int;
+   id: nat;
+   orderId: nat;
+   subject: text;
+ };
+type CreateSupplierInput = 
+ record {
+   description: opt text;
+   name: text;
+   order_terms: opt text;
+   website: opt text;
+ };
+type CreateProductInput = 
+ record {
+   article_number: text;
+   brand: opt text;
+   image_url: opt text;
+   name: text;
+   price_per_unit_excl_tax: float64;
+   product_group: text;
+   product_url: opt text;
+   supplier_id: nat;
+   tax_rate: float64;
+   unavailable: bool;
+   unit_measure: UnitMeasure;
+   unit_splittable: bool;
+   unit_volume_weight: float64;
+   units_per_package: nat;
+ };
+type CreateOrderItemInput = 
+ record {
+   orderId: nat;
+   productId: nat;
+   quantity: float64;
+ };
+type CreateOrderInput = 
+ record {
+   closingDate: text;
+   coordinatorId: opt principal;
+   description: text;
+   moreInfoUrl: opt text;
+   paymentInfo: opt text;
+   pickupInfo: opt text;
+   shippingCost: opt float64;
+   supplierId: nat;
+ };
+type CreateMessageArgs = 
+ record {
+   body: text;
+   orderId: nat;
+   subject: text;
+ };
+type ConfirmationResult = 
+ variant {
+   err: text;
+   ok: nat;
+ };
+service : {
+  addOrderItem: (input: CreateOrderItemInput) -> (OrderItemResult);
+  closeOrder: (id: nat) -> (OrderResult);
+  createMessage: (args: CreateMessageArgs) -> (MessageResult);
+  createOrder: (input: CreateOrderInput) -> (OrderResult);
+  createProduct: (input: CreateProductInput) -> (ProductResult);
+  createSupplier: (input: CreateSupplierInput) -> (SupplierResult);
+  deleteMessage: (id: nat) -> (variant {
+                                 err: text;
+                                 ok;
+                               });
+  deleteOrder: (id: nat) -> (variant {
+                               err: text;
+                               ok;
+                             });
+  deleteOrderItem: (id: nat) -> (variant {
+                                   err: text;
+                                   ok;
+                                 });
+  deleteProduct: (id: nat) -> (variant {
+                                 err: text;
+                                 ok;
+                               });
+  deleteSupplier: (id: nat) -> (variant {
+                                  err: text;
+                                  ok;
+                                });
+  generateOrderConfirmations: (orderId: nat) -> (ConfirmationResult);
+  getConfirmation: (id: nat) -> (opt OrderConfirmation) query;
+  getMe: () -> (opt UserPublic) query;
+  getOrder: (id: nat) -> (opt OrderPublic) query;
+  getOrderSummaries: (orderId: nat) -> (vec OrderSummary) query;
+  getProduct: (id: nat) -> (opt ProductPublic) query;
+  getSupplier: (id: nat) -> (opt SupplierPublic) query;
+  importProducts: (inputs: vec CreateProductInput) ->
+   (variant {
+      err: text;
+      ok: record {
+            errors: vec record {
+                          nat;
+                          text;
+                        };
+            successCount: nat;
+          };
+    });
+  importSuppliers: (inputs: vec CreateSupplierInput) ->
+   (variant {
+      err: text;
+      ok: record {
+            errors: vec record {
+                          nat;
+                          text;
+                        };
+            successCount: nat;
+          };
+    });
+  isAdmin: () -> (bool) query;
+  listAllOrderItems: (orderId: nat) -> (vec OrderItemPublic) query;
+  listMyConfirmations: () -> (vec OrderConfirmation) query;
+  listMyOrderItems: (orderId: nat) -> (vec OrderItemPublic) query;
+  listOpenOrders: () -> (vec OrderPublic) query;
+  listOrderConfirmations: (orderId: nat) -> (vec OrderConfirmation) query;
+  listOrderMessages: (orderId: nat) -> (vec MessagePublic) query;
+  listOrders: () -> (vec OrderPublic) query;
+  listParticipantSummary: (orderId: nat) -> (vec ParticipantSummary) query;
+  listProducts: (supplierId: opt nat) -> (vec ProductPublic) query;
+  listProductsBySupplier: (supplierId: nat) -> (vec ProductPublic) query;
+  listRemovedItems: (orderId: nat) -> (vec RemovedItemAudit) query;
+  listSuppliers: () -> (vec SupplierPublic) query;
+  registerOrGetUser: () -> (RegisterResult);
+  removeOrderItemByAdmin: (id: nat, input: RemoveOrderItemInput) ->
+   (OrderItemResult);
+  reopenOrder: (id: nat) -> (OrderResult);
+  updateOrder: (id: nat, input: UpdateOrderInput) -> (OrderResult);
+  updateOrderItem: (id: nat, input: UpdateOrderItemInput) ->
+   (OrderItemResult);
+  updateProduct: (id: nat, input: UpdateProductInput) -> (ProductResult);
+  updateProfile: (name: text, email: text, phone: text) -> (UpdateResult);
+  updateSupplier: (id: nat, input: UpdateSupplierInput) -> (SupplierResult);
+}

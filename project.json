@@ -1,0 +1,23 @@
+{
+  "overview": "GroupBuy is a group buying platform where community organizers open shared orders for suppliers, participants add their personal quantities, and the system aggregates demand into supplier-facing purchase orders and per-person confirmations.",
+  "features": [
+    "Internet Identity authentication with automatic admin bootstrap",
+    "Supplier and product catalog management with full pricing logic",
+    "Group orders with package progress indicators and quantity validation",
+    "Order aggregation, summaries by product and participant, order confirmations",
+    "Admin messaging tied to orders with in-app participant inbox",
+    "Bulk seed data import for suppliers and products with validation and preview",
+    "Deployment checklist and operator documentation"
+  ],
+  "category": "productivity",
+  "tags": [
+    "group-buying",
+    "community",
+    "ordering",
+    "suppliers",
+    "products",
+    "admin",
+    "icp"
+  ],
+  "last_updated": "2026-04-09T07:18:55.146Z"
+}

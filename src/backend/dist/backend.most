@@ -1,0 +1,138 @@
+// Version: 1.0.0
+type Data__791452850<K, V> =
+  {var count : Nat__490723111; kvs : [var ?(K, V)]};
+type Internal__8484328<K, V> =
+  {children : [var ?Node__46230540<K, V>]; data : Data__791452850<K, V>};
+type Leaf__809889148<K, V> = {data : Data__791452850<K, V>};
+type Message__714344397 =
+  {
+    authorId : Principal;
+    body : Text;
+    createdAt : Int;
+    id : Nat;
+    orderId : Nat;
+    subject : Text
+  };
+type Nat__490723111 = Nat__920180692;
+type Nat__920180692 = Nat;
+type Node__46230540<K, V> =
+  {#internal : Internal__8484328<K, V>; #leaf : Leaf__809889148<K, V>};
+type OrderConfirmation__469849368 =
+  {
+    confirmationText : Text;
+    createdAt : Int;
+    id : Nat;
+    orderId : Nat;
+    userId : Principal
+  };
+type OrderItemStatus__735352629 = {#active; #removed_by_admin};
+type OrderItem__241319351 =
+  {
+    createdAt : Int;
+    id : Nat;
+    var modifiedAt : Int;
+    orderId : Nat;
+    productId : Nat;
+    var quantity : Float;
+    var removedAt : ?Int;
+    var removedByUserId : ?Principal;
+    var removedReason : ?Text;
+    var status : OrderItemStatus__735352629;
+    userId : Principal
+  };
+type Order__141779993 =
+  {
+    var closed : Bool;
+    var closingDate : Text;
+    var coordinatorId : ?Principal;
+    createdAt : Int;
+    var description : Text;
+    id : Nat;
+    var moreInfoUrl : ?Text;
+    var paymentInfo : ?Text;
+    var pickupInfo : ?Text;
+    var shippingCost : ?Float;
+    supplierId : Nat
+  };
+type Product__750902660 =
+  {
+    var article_number : Text;
+    var brand : ?Text;
+    createdAt : Int;
+    id : Nat;
+    var image_url : ?Text;
+    var name : Text;
+    var price_per_unit_excl_tax : Float;
+    var product_group : Text;
+    var product_url : ?Text;
+    supplier_id : Nat;
+    var tax_rate : Float;
+    var unavailable : Bool;
+    var unit_measure : UnitMeasure__812769192;
+    var unit_splittable : Bool;
+    var unit_volume_weight : Float;
+    var units_per_package : Nat
+  };
+type Role__679663545 = {#admin; #user};
+type Supplier__775988836 =
+  {
+    createdAt : Int;
+    var description : ?Text;
+    id : Nat;
+    var name : Text;
+    var order_terms : ?Text;
+    var website : ?Text
+  };
+type UnitMeasure__812769192 = {#cl; #g; #kg; #l; #ml; #pcs};
+type User__1001603178 =
+  {
+    createdAt : Int;
+    var email : Text;
+    id : Principal;
+    var name : Text;
+    var phone : Text;
+    role : Role__679663545
+  };
+actor {
+  stable messages :
+    {
+      var root : Node__46230540<Nat, Message__714344397>;
+      var size : Nat__490723111
+    };
+  stable nextConfirmationId : {var value : Nat};
+  stable nextMessageId : {var value : Nat};
+  stable nextOrderId : {var value : Nat};
+  stable nextOrderItemId : {var value : Nat};
+  stable nextProductId : {var value : Nat};
+  stable nextSupplierId : {var value : Nat};
+  stable orderConfirmations :
+    {
+      var root : Node__46230540<Nat, OrderConfirmation__469849368>;
+      var size : Nat__490723111
+    };
+  stable orderItems :
+    {
+      var root : Node__46230540<Nat, OrderItem__241319351>;
+      var size : Nat__490723111
+    };
+  stable orders :
+    {
+      var root : Node__46230540<Nat, Order__141779993>;
+      var size : Nat__490723111
+    };
+  stable products :
+    {
+      var root : Node__46230540<Nat, Product__750902660>;
+      var size : Nat__490723111
+    };
+  stable suppliers :
+    {
+      var root : Node__46230540<Nat, Supplier__775988836>;
+      var size : Nat__490723111
+    };
+  stable users :
+    {
+      var root : Node__46230540<Principal, User__1001603178>;
+      var size : Nat__490723111
+    }
+};
