@@ -172,3 +172,63 @@ export function getQuantityHelperText(product: ProductLike): string {
   }
   return `Each unit is ${product.unit_volume_weight} ${measure}`;
 }
+
+// ─── Splittable aggregation helpers ──────────────────────────────────────────
+//
+// For splittable products, the backend stores totalUnitsOrdered in native
+// measure (kg/L). To compute packages_to_order and units_missing correctly,
+// the frontend must convert to effective units first:
+//   effectiveUnits = totalUnitsOrdered / unit_volume_weight
+
+/**
+ * Compute effective units from a stored quantity, accounting for splittable
+ * products where the stored value is in native measure (kg/L), not units.
+ *
+ * Non-splittable: effectiveUnits = quantity (physical units)
+ * Splittable:     effectiveUnits = quantity / unit_volume_weight
+ */
+export function toEffectiveUnits(
+  quantity: number,
+  product: ProductLike,
+): number {
+  if (product.unit_splittable) {
+    return product.unit_volume_weight > 0
+      ? quantity / product.unit_volume_weight
+      : 0;
+  }
+  return quantity;
+}
+
+/**
+ * Compute packages_to_order for display, using effective units.
+ */
+export function computePackagesToOrder(
+  totalUnitsOrdered: number,
+  product: ProductLike,
+): number {
+  const effective = toEffectiveUnits(totalUnitsOrdered, product);
+  const unitsPerPkg = Number(product.units_per_package);
+  if (unitsPerPkg <= 0) return 0;
+  return Math.ceil(effective / unitsPerPkg);
+}
+
+/**
+ * Compute units_missing_for_full_package for display, using effective units.
+ * For splittable products, returns the missing amount in native measure (kg/L).
+ */
+export function computeUnitsMissing(
+  totalUnitsOrdered: number,
+  product: ProductLike,
+): number {
+  const effective = toEffectiveUnits(totalUnitsOrdered, product);
+  const unitsPerPkg = Number(product.units_per_package);
+  if (unitsPerPkg <= 0) return 0;
+
+  const rawMissing = (unitsPerPkg - (effective % unitsPerPkg)) % unitsPerPkg;
+
+  if (product.unit_splittable) {
+    // Convert back to native measure (kg/L) for display
+    return Math.round(rawMissing * product.unit_volume_weight * 100) / 100;
+  }
+  return rawMissing;
+}

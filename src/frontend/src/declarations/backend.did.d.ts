@@ -259,7 +259,13 @@ export interface _SERVICE {
   >,
   'importSuppliers' : ActorMethod<
     [Array<CreateSupplierInput>],
-    { 'ok' : { 'errors' : Array<[bigint, string]>, 'successCount' : bigint } } |
+    {
+        'ok' : {
+          'errors' : Array<[bigint, string]>,
+          'createdIds' : Array<bigint>,
+          'successCount' : bigint,
+        }
+      } |
       { 'err' : string }
   >,
   'isAdmin' : ActorMethod<[], boolean>,

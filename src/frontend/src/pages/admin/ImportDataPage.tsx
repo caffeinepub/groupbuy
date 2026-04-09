@@ -403,11 +403,24 @@ export function ImportDataPage() {
             description: s.description,
           })),
         )) as
-          | { __kind__: "ok"; ok: bigint[] }
+          | {
+              __kind__: "ok";
+              ok: {
+                errors: Array<[bigint, string]>;
+                successCount: bigint;
+                createdIds: bigint[];
+              };
+            }
           | { __kind__: "err"; err: string };
         if (result.__kind__ === "err") throw new Error(result.err);
-        suppliersImported = result.ok.length;
-        importedSupplierIds.push(...result.ok);
+        suppliersImported = Number(result.ok.successCount);
+        // Populate importedSupplierIds from the returned createdIds array
+        const ids = Array.isArray(result.ok.createdIds)
+          ? result.ok.createdIds
+          : [];
+        for (const id of ids) {
+          importedSupplierIds.push(id);
+        }
       }
 
       if (combinedParsed.validProducts.length > 0) {
@@ -441,10 +454,13 @@ export function ImportDataPage() {
         });
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const result = (await (actor as any).importProducts(products)) as
-          | { __kind__: "ok"; ok: bigint[] }
+          | {
+              __kind__: "ok";
+              ok: { errors: Array<[bigint, string]>; successCount: bigint };
+            }
           | { __kind__: "err"; err: string };
         if (result.__kind__ === "err") throw new Error(result.err);
-        productsImported = result.ok.length;
+        productsImported = Number(result.ok.successCount);
       }
 
       setSuccessResult({ suppliersImported, productsImported });

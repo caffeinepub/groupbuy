@@ -313,13 +313,15 @@ service : {
   importSuppliers: (inputs: vec CreateSupplierInput) ->
    (variant {
       err: text;
-      ok: record {
-            errors: vec record {
-                          nat;
-                          text;
-                        };
-            successCount: nat;
-          };
+      ok:
+       record {
+         createdIds: vec nat;
+         errors: vec record {
+                       nat;
+                       text;
+                     };
+         successCount: nat;
+       };
     });
   isAdmin: () -> (bool) query;
   listAllOrderItems: (orderId: nat) -> (vec OrderItemPublic) query;

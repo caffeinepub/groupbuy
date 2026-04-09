@@ -307,6 +307,7 @@ export const idlService = IDL.Service({
         IDL.Variant({
           'ok' : IDL.Record({
             'errors' : IDL.Vec(IDL.Tuple(IDL.Nat, IDL.Text)),
+            'createdIds' : IDL.Vec(IDL.Nat),
             'successCount' : IDL.Nat,
           }),
           'err' : IDL.Text,
@@ -682,6 +683,7 @@ export const idlFactory = ({ IDL }) => {
           IDL.Variant({
             'ok' : IDL.Record({
               'errors' : IDL.Vec(IDL.Tuple(IDL.Nat, IDL.Text)),
+              'createdIds' : IDL.Vec(IDL.Nat),
               'successCount' : IDL.Nat,
             }),
             'err' : IDL.Text,

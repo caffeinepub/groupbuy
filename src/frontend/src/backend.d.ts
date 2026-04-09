@@ -335,6 +335,7 @@ export interface backendInterface {
         __kind__: "ok";
         ok: {
             errors: Array<[bigint, string]>;
+            createdIds: Array<bigint>;
             successCount: bigint;
         };
     } | {

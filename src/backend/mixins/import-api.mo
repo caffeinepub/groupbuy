@@ -18,23 +18,25 @@ mixin (
 
   public shared ({ caller }) func importSuppliers(
     inputs : [SupplierTypes.CreateSupplierInput]
-  ) : async { #ok : { successCount : Nat; errors : [(Nat, Text)] }; #err : Text } {
+  ) : async { #ok : { successCount : Nat; createdIds : [Nat]; errors : [(Nat, Text)] }; #err : Text } {
     if (not UsersLib.checkAdmin(users, caller)) {
       return #err("Unauthorized: admin only");
     };
     var successCount : Nat = 0;
     let errorList = List.empty<(Nat, Text)>();
+    let createdIds = List.empty<Nat>();
     var i : Nat = 0;
     for (input in inputs.vals()) {
       if (input.name == "") {
         errorList.add((i, "Supplier name cannot be empty"));
       } else {
-        ignore SuppliersLib.create(suppliers, nextSupplierId, input);
+        let created = SuppliersLib.create(suppliers, nextSupplierId, input);
+        createdIds.add(created.id);
         successCount += 1;
       };
       i += 1;
     };
-    #ok({ successCount; errors = errorList.toArray() });
+    #ok({ successCount; createdIds = createdIds.toArray(); errors = errorList.toArray() });
   };
 
   public shared ({ caller }) func importProducts(

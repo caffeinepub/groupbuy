@@ -452,13 +452,20 @@ module {
         item.status == #removed_by_admin
       });
 
-      // Compute user total from active items
+      // Compute user total from active items.
+      // For splittable products, quantity is in native measure (e.g. kg).
+      // Effective units = quantity / unit_volume_weight, then * price_per_unit.
       var userTotal : Float = 0.0;
       for (item in activeItems.values()) {
         switch (products.get(item.productId)) {
           case null {};
           case (?p) {
-            let lineTotal = Float.nearest(item.quantity * p.price_per_unit_excl_tax * (1.0 + p.tax_rate));
+            let effectiveQty = if (p.unit_splittable and p.unit_volume_weight > 0.0) {
+              item.quantity / p.unit_volume_weight
+            } else {
+              item.quantity
+            };
+            let lineTotal = Float.nearest(effectiveQty * p.price_per_unit_excl_tax * (1.0 + p.tax_rate));
             userTotal += lineTotal;
           };
         };
@@ -483,7 +490,12 @@ module {
             case null {};
             case (?p) {
               let priceInclTax = p.price_per_unit_excl_tax * (1.0 + p.tax_rate);
-              let lineTotal = Float.nearest(item.quantity * priceInclTax);
+              let effectiveQty = if (p.unit_splittable and p.unit_volume_weight > 0.0) {
+                item.quantity / p.unit_volume_weight
+              } else {
+                item.quantity
+              };
+              let lineTotal = Float.nearest(effectiveQty * priceInclTax);
               text #= p.name # " | Qty: " # formatFloat(item.quantity) # " | Unit price (incl. tax): " # formatFloat(priceInclTax) # " | Line total: " # formatFloat(lineTotal) # "\n";
             };
           };
@@ -647,7 +659,12 @@ module {
           switch (products.get(item.productId)) {
             case null {};
             case (?p) {
-              let lineTotal = Float.nearest(item.quantity * p.price_per_unit_excl_tax * (1.0 + p.tax_rate));
+              let effectiveQty = if (p.unit_splittable and p.unit_volume_weight > 0.0) {
+                item.quantity / p.unit_volume_weight
+              } else {
+                item.quantity
+              };
+              let lineTotal = Float.nearest(effectiveQty * p.price_per_unit_excl_tax * (1.0 + p.tax_rate));
               runningTotal += lineTotal;
               itemSummaries.add({
                 productName = p.name;
@@ -744,11 +761,18 @@ module {
           case (?p) { p };
         };
         // Sum quantities and count distinct orderers
+        // For splittable products, quantity is stored in native measure (kg/L).
+        // Convert to effective units: effectiveQty = quantity / unit_volume_weight
         var totalUnits : Float = 0.0;
         let orderers = Set.empty<Principal>();
         for (item in activeItems.values()) {
           if (item.productId == productId) {
-            totalUnits += item.quantity;
+            let effectiveQty = if (product.unit_splittable) {
+              if (product.unit_volume_weight > 0.0) { item.quantity / product.unit_volume_weight } else { item.quantity };
+            } else {
+              item.quantity;
+            };
+            totalUnits += effectiveQty;
             orderers.add(item.userId);
           };
         };

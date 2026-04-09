@@ -533,8 +533,8 @@ export function OrderProductCard({
               </div>
             )}
             <p className="text-[10px] text-muted-foreground/70">
-              Excl. tax: {formatPrice(product.price_per_unit_excl_tax)} kr/unit
-              {" · "}VAT {Math.round(product.tax_rate * 100)}%{" · "}
+              Excl. tax: {formatPrice(product.price_per_unit_excl_tax)} kr · VAT{" "}
+              {Math.round(product.tax_rate * 100)}% · Comp. price:{" "}
               {formatPrice(product.comparison_price_incl_tax)} kr/{measureLabel}
             </p>
           </div>

@@ -43,7 +43,12 @@ import {
 import { useOrder } from "../../hooks/useOrders";
 import { useProductsList } from "../../hooks/useProducts";
 import { useSuppliersList } from "../../hooks/useSuppliers";
-import { formatCurrency, unitMeasureLabel } from "../../lib/utils";
+import {
+  computePackagesToOrder,
+  computeUnitsMissing,
+  formatCurrency,
+  unitMeasureLabel,
+} from "../../lib/utils";
 import type { OrderSummary } from "../../types";
 
 // ─── Tab types ────────────────────────────────────────────────────────────────
@@ -229,6 +234,26 @@ function ByProductTab({ orderId }: { orderId: bigint }) {
       <div className="md:hidden space-y-3">
         {sorted.map((row) => {
           const prod = productMap.get(row.productId.toString());
+          // For splittable products, recompute from totalUnitsOrdered (native measure)
+          const displayPackages = prod
+            ? computePackagesToOrder(row.totalUnitsOrdered, {
+                unit_splittable: prod.unitSplittable,
+                unit_volume_weight: prod.unitVolumeWeight,
+                unit_measure: prod.unitMeasure,
+                price_per_unit_incl_tax: 0,
+                units_per_package: prod.unitsPerPackage,
+              })
+            : Number(row.packagesToOrder);
+          const displayMissing = prod
+            ? computeUnitsMissing(row.totalUnitsOrdered, {
+                unit_splittable: prod.unitSplittable,
+                unit_volume_weight: prod.unitVolumeWeight,
+                unit_measure: prod.unitMeasure,
+                price_per_unit_incl_tax: 0,
+                units_per_package: prod.unitsPerPackage,
+              })
+            : row.unitsMissingForFullPackage;
+          const isComplete = displayMissing === 0 && row.totalUnitsOrdered > 0;
           return (
             <div
               key={row.productId.toString()}
@@ -244,7 +269,7 @@ function ByProductTab({ orderId }: { orderId: bigint }) {
                     {prod?.articleNumber ?? "—"}
                   </p>
                 </div>
-                <PackageStatusBadge complete={row.orderableAsIs} />
+                <PackageStatusBadge complete={isComplete} />
               </div>
               <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-xs border-t border-border pt-3">
                 <div>
@@ -272,12 +297,12 @@ function ByProductTab({ orderId }: { orderId: bigint }) {
                     Missing
                   </p>
                   <p
-                    className={`font-mono font-semibold ${row.unitsMissingForFullPackage > 0 ? "text-amber-600 dark:text-amber-400" : "text-muted-foreground"}`}
+                    className={`font-mono font-semibold ${displayMissing > 0 ? "text-amber-600 dark:text-amber-400" : "text-muted-foreground"}`}
                   >
-                    {row.unitsMissingForFullPackage > 0
+                    {displayMissing > 0
                       ? prod?.unitSplittable
-                        ? `${row.unitsMissingForFullPackage} ${unitMeasureLabel(prod.unitMeasure)}`
-                        : row.unitsMissingForFullPackage
+                        ? `${displayMissing} ${unitMeasureLabel(prod.unitMeasure)}`
+                        : displayMissing
                       : "0"}
                   </p>
                 </div>
@@ -285,9 +310,7 @@ function ByProductTab({ orderId }: { orderId: bigint }) {
                   <p className="text-muted-foreground font-semibold uppercase tracking-wider mb-0.5">
                     Pkgs to order
                   </p>
-                  <p className="font-mono text-foreground">
-                    {row.packagesToOrder.toString()}
-                  </p>
+                  <p className="font-mono text-foreground">{displayPackages}</p>
                 </div>
                 <div>
                   <p className="text-muted-foreground font-semibold uppercase tracking-wider mb-0.5">
@@ -351,6 +374,27 @@ function ByProductTab({ orderId }: { orderId: bigint }) {
           <tbody className="divide-y divide-border bg-card">
             {sorted.map((row) => {
               const prod = productMap.get(row.productId.toString());
+              // Recompute for splittable products using native-measure totalUnitsOrdered
+              const displayPackages = prod
+                ? computePackagesToOrder(row.totalUnitsOrdered, {
+                    unit_splittable: prod.unitSplittable,
+                    unit_volume_weight: prod.unitVolumeWeight,
+                    unit_measure: prod.unitMeasure,
+                    price_per_unit_incl_tax: 0,
+                    units_per_package: prod.unitsPerPackage,
+                  })
+                : Number(row.packagesToOrder);
+              const displayMissing = prod
+                ? computeUnitsMissing(row.totalUnitsOrdered, {
+                    unit_splittable: prod.unitSplittable,
+                    unit_volume_weight: prod.unitVolumeWeight,
+                    unit_measure: prod.unitMeasure,
+                    price_per_unit_incl_tax: 0,
+                    units_per_package: prod.unitsPerPackage,
+                  })
+                : row.unitsMissingForFullPackage;
+              const isComplete =
+                displayMissing === 0 && row.totalUnitsOrdered > 0;
               return (
                 <tr
                   key={row.productId.toString()}
@@ -371,18 +415,18 @@ function ByProductTab({ orderId }: { orderId: bigint }) {
                     {prod?.unitsPerPackage?.toString() ?? "—"}
                   </td>
                   <td className="px-3 py-3 text-sm text-right font-mono">
-                    {row.unitsMissingForFullPackage > 0 ? (
+                    {displayMissing > 0 ? (
                       <span className="text-amber-600 dark:text-amber-400 font-semibold">
                         {prod?.unitSplittable
-                          ? `${row.unitsMissingForFullPackage} ${unitMeasureLabel(prod.unitMeasure)}`
-                          : row.unitsMissingForFullPackage}
+                          ? `${displayMissing} ${unitMeasureLabel(prod.unitMeasure)}`
+                          : displayMissing}
                       </span>
                     ) : (
                       <span className="text-muted-foreground">0</span>
                     )}
                   </td>
                   <td className="px-3 py-3 text-sm text-right font-mono">
-                    {row.packagesToOrder.toString()}
+                    {displayPackages}
                   </td>
                   <td className="px-3 py-3 text-sm text-right font-mono whitespace-nowrap">
                     {formatCurrency(row.lineTotalExclTax)}
@@ -391,7 +435,7 @@ function ByProductTab({ orderId }: { orderId: bigint }) {
                     {formatCurrency(row.lineTotalInclTax)}
                   </td>
                   <td className="px-3 py-3">
-                    <PackageStatusBadge complete={row.orderableAsIs} />
+                    <PackageStatusBadge complete={isComplete} />
                   </td>
                 </tr>
               );
@@ -728,9 +772,18 @@ function PackageCheckTab({ orderId }: { orderId: bigint }) {
   if (summariesLoading || itemsLoading)
     return <TableSkeleton rows={3} cols={6} />;
 
-  const incomplete = (summaries ?? []).filter(
-    (s) => !s.orderableAsIs && s.totalUnitsOrdered > 0,
-  );
+  const incomplete = (summaries ?? []).filter((s) => {
+    const prod = productMap.get(s.productId.toString());
+    if (!prod || s.totalUnitsOrdered <= 0) return false;
+    const missing = computeUnitsMissing(s.totalUnitsOrdered, {
+      unit_splittable: prod.unitSplittable,
+      unit_volume_weight: prod.unitVolumeWeight,
+      unit_measure: prod.unitMeasure,
+      price_per_unit_incl_tax: 0,
+      units_per_package: prod.unitsPerPackage,
+    });
+    return missing > 0;
+  });
 
   if (!incomplete.length) {
     return (
@@ -828,6 +881,18 @@ function PackageCheckTab({ orderId }: { orderId: bigint }) {
           <tbody className="divide-y divide-border bg-card">
             {incomplete.map((row) => {
               const prod = productMap.get(row.productId.toString());
+              const prodLike = prod
+                ? {
+                    unit_splittable: prod.unitSplittable,
+                    unit_volume_weight: prod.unitVolumeWeight,
+                    unit_measure: prod.unitMeasure,
+                    price_per_unit_incl_tax: 0,
+                    units_per_package: prod.unitsPerPackage,
+                  }
+                : null;
+              const displayMissing = prodLike
+                ? computeUnitsMissing(row.totalUnitsOrdered, prodLike)
+                : row.unitsMissingForFullPackage;
               return (
                 <tr
                   key={row.productId.toString()}
@@ -847,8 +912,8 @@ function PackageCheckTab({ orderId }: { orderId: bigint }) {
                   <td className="px-3 py-3 text-sm text-right font-mono">
                     <span className="text-amber-600 dark:text-amber-400 font-semibold">
                       {prod?.unitSplittable
-                        ? `${row.unitsMissingForFullPackage} ${unitMeasureLabel(prod.unitMeasure)}`
-                        : row.unitsMissingForFullPackage}
+                        ? `${displayMissing} ${unitMeasureLabel(prod.unitMeasure)}`
+                        : displayMissing}
                     </span>
                   </td>
                   <td className="px-3 py-3 text-sm text-right font-mono text-muted-foreground">
